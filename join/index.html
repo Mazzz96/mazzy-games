@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join my Mazzy Games party</title>
+<meta name="description" content="Tap to join the party in Mazzy Games: free Ludo, Chess and Snakes &amp; Ladders with friends. No ads.">
+<meta property="og:title" content="Join my Mazzy Games party">
+<meta property="og:description" content="Tap to join. Free Ludo, Chess and Snakes &amp; Ladders with friends. No ads.">
+<meta property="og:image" content="https://mazzz96.github.io/mazzy-games/join/icon.png">
+<meta property="og:type" content="website">
+<meta name="apple-itunes-app" content="app-id=6843474625">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+main{text-align:center;padding-top:36px}
+.logo{width:96px;height:96px;border-radius:22px;box-shadow:0 0 30px rgba(63,169,255,.35)}
+.code{font-size:44px;font-weight:900;letter-spacing:10px;color:#F5B400;margin:6px 0 2px;text-shadow:0 0 14px rgba(245,180,0,.55)}
+.btn{display:block;max-width:360px;margin:14px auto;padding:16px 18px;border-radius:30px;font-weight:900;font-size:17px;letter-spacing:1px;text-decoration:none;border:0;cursor:pointer;width:100%;box-sizing:border-box}
+.gold{background:#F5B400;color:#1A1300;border-bottom:4px solid #B07F00}
+.ghost{background:rgba(63,169,255,.12);color:#E8EEFF;border:1.5px solid rgba(120,170,255,.6)}
+.small{font-size:14px}
+#copied{color:#5BE37D;font-weight:700;min-height:22px}
+</style></head>
+<body><main>
+<img class="logo" src="icon.png" alt="Mazzy Games">
+<h1 style="margin-top:16px">You're invited!</h1>
+<p id="lead">Someone wants to play with you on Mazzy Games.</p>
+
+<div id="has-code">
+  <p class="muted" style="margin-bottom:0">PARTY CODE</p>
+  <div class="code" id="code">------</div>
+  <a class="btn gold" id="open" href="#">OPEN IN MAZZY GAMES</a>
+  <a class="btn ghost" id="store" href="https://apps.apple.com/app/id6843474625">GET THE APP (FREE)</a>
+  <button class="btn ghost small" id="copy" type="button">Copy the code</button>
+  <p id="copied"></p>
+  <div class="card" style="text-align:left">
+    <p style="margin-top:0"><b>Have the app?</b> Tap <b>Open in Mazzy Games</b> and you'll go straight into the party.</p>
+    <p><b>New here?</b> Get Mazzy Games free from the App Store, then come back and tap this invite again. You can also open the app, tap <b>Play Online</b>, <b>Join a party</b>, and enter the code above.</p>
+    <p style="margin-bottom:0" class="muted">No ads, no sign-up. Free Ludo, Chess and Snakes &amp; Ladders.</p>
+  </div>
+</div>
+
+<div id="no-code" hidden>
+  <p>This invite link is missing its party code. Ask your friend to share it again, or get the game below.</p>
+  <a class="btn gold" href="https://apps.apple.com/app/id6843474625">GET MAZZY GAMES (FREE)</a>
+</div>
+
+<p class="muted" style="margin-top:28px"><a href="../index.html">Help</a> · <a href="../privacy.html">Privacy policy</a></p>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var code = (q.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!/^[A-Z0-9]{6}$/.test(code)) {
+    document.getElementById('has-code').hidden = true;
+    document.getElementById('no-code').hidden = false;
+    return;
+  }
+  var app = 'mazzygames://join/' + code;
+  document.getElementById('code').textContent = code;
+  document.getElementById('open').href = app;
+  document.title = 'Join party ' + code + ' on Mazzy Games';
+
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  if (!ios) {
+    // The App Store button is for iPhone; on other devices say what's available.
+    var store = document.getElementById('store');
+    if (android) store.textContent = 'ANDROID VERSION COMING SOON';
+    store.removeAttribute('href');
+    store.style.opacity = '0.5';
+  }
+
+  document.getElementById('copy').onclick = function () {
+    var done = function () { document.getElementById('copied').textContent = 'Code copied'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, done); else done();
+  };
+
+  // On a phone, try to open the app straight away. If the page is still showing a moment later,
+  // the app isn't installed: on iPhone, go to the App Store (tapping the invite again after installing joins).
+  if (ios || android) {
+    var left = false;
+    document.addEventListener('visibilitychange', function () { if (document.hidden) left = true; });
+    window.addEventListener('pagehide', function () { left = true; });
+    setTimeout(function () { location.href = app; }, 300);
+    // Still here after a moment: probably no app yet. Put the App Store button first (iPhone) instead of
+    // jumping there, because someone with the app may just not have tapped "Open" in Safari's question yet.
+    if (ios) setTimeout(function () {
+      if (left || document.hidden) return;
+      var store = document.getElementById('store'), open = document.getElementById('open');
+      store.className = 'btn gold'; open.className = 'btn ghost';
+      store.parentNode.insertBefore(store, open);
+      document.getElementById('lead').textContent = "Don't have Mazzy Games yet? Get it free, then tap the invite again to join.";
+    }, 2500);
+  }
+})();
+</script>
+</body></html>
